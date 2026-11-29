@@ -1,5 +1,5 @@
 /* 心理健康背诵站 · 离线缓存。页面/代码网络优先，静态媒体缓存优先。 */
-var CACHE = 'psy-v4';
+var CACHE = 'psy-v5';
 var CORE = [
   './', './index.html', './manifest.webmanifest', './favicon.svg',
   './assets/css/app.css', './assets/css/theme.css',

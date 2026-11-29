@@ -280,10 +280,7 @@
 
   function viewUnderstand(v) {
     var all = window.ANAT.understand || [];
-    if (!all.length) {
-      v.innerHTML = emptyBox('讲解数据没加载上', '检查 assets/js/data/understand.js 是否存在');
-      return;
-    }
+    if (!all.length) { return viewCrash(v); }
     if (!S.ur) S.ur = {};
     var list = unList();
     var read = all.filter(function (x) { return S.ur[x.id]; }).length;

@@ -1,7 +1,7 @@
 {
-  "name": "心理健康 · 背诵站",
+  "name": "心理健康 · 读懂考点",
   "short_name": "心理健康",
-  "description": "大学生心理健康教育课程背诵与练习",
+  "description": "大学生心理健康教育课程理解与练习",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f8f6fb",
