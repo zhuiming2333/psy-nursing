@@ -1086,3 +1086,38 @@ body::before {
 .crash-foot{display:flex;justify-content:space-between;margin-top:16px;font-size:12.5px}
 .crash-foot a{color:var(--primary);text-decoration:none}
 @media (min-width:900px){.crash-card{min-height:46vh;padding:30px 28px}.crash-q{font-size:22px}.crash-a{font-size:16px}}
+
+/* ===== 读懂考点 ===== */
+.un-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 8px}
+.un-hd b{font-family:var(--serif);font-size:20px;color:var(--ink);letter-spacing:.02em}
+.un-hd small{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
+.un-lead{margin:0 0 12px;font-size:12.5px;line-height:1.75;color:var(--ink-3)}
+.chip i{font-style:normal;opacity:.5;margin-left:4px;font-size:11px}
+.un-tools{display:flex;justify-content:flex-end;margin:-2px 0 10px}
+.un-tools .btn{height:30px;padding:0 12px;font-size:12px}
+.un-card{margin-bottom:10px;padding:0;overflow:hidden}
+.un-card.got{border-color:#cfc4ea;background:linear-gradient(180deg,#fbf9ff,#fff)}
+.un-top{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;padding:14px 15px;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
+.un-tag{flex:none;font-size:10.5px;letter-spacing:.1em;color:var(--primary);background:var(--primary-soft,#f1ecfa);padding:2px 7px;border-radius:6px;white-space:nowrap}
+.un-title{flex:1;font-size:15px;font-family:var(--serif);line-height:1.45}
+.un-ok{flex:none;color:#2fa47b;font-size:13px}
+.un-caret{flex:none;color:var(--ink-3);font-size:16px;width:14px;text-align:center}
+.un-body{padding:0 15px 15px;border-top:1px dashed var(--line,#eae4f4)}
+.un-one{margin:12px 0 0;font-size:14.5px;line-height:1.8;color:var(--ink);font-weight:600}
+.un-sec{margin-top:12px}
+.un-sec b{display:block;font-size:11px;letter-spacing:.12em;color:var(--ink-3);margin-bottom:4px;font-weight:400}
+.un-sec p{margin:0;font-size:14px;line-height:1.85;color:var(--ink-2)}
+.un-hook{margin-top:12px;display:flex;gap:8px;align-items:flex-start;background:var(--primary-soft,#f1ecfa);border-radius:10px;padding:9px 11px}
+.un-hook b{flex:none;font-size:11px;color:var(--primary);letter-spacing:.1em;padding-top:2px}
+.un-hook span{font-size:13.5px;line-height:1.75;color:var(--ink-2)}
+.un-exam{margin-top:12px;border-left:2px solid var(--gold,#b8862c);padding-left:10px}
+.un-btn{margin-top:14px;width:100%;height:42px}
+@media (min-width:900px){.un-title{font-size:16px}.un-sec p{font-size:14.5px}}
+
+/* 读懂页微调 */
+.un-top{padding:12px 14px}
+.un-title{font-size:14.5px}
+.un-card{margin-bottom:8px;box-shadow:0 4px 14px rgba(58,42,96,.05)}
+@media (max-width:899px){main.view{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+
+.un-card{padding:0 !important}

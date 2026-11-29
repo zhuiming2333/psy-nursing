@@ -63,7 +63,7 @@
   var LSKEY = 'psy.v1';
   var S = loadStore();
   function loadStore() {
-    var base = { srs: {}, days: {}, wrong: {}, notes: {}, fb: [], kp: {}, prefs: { theme: 'light', goal: 30 } };
+    var base = { srs: {}, days: {}, wrong: {}, notes: {}, fb: [], kp: {}, ur: {}, prefs: { theme: 'light', goal: 30 } };
     try {
       var raw = localStorage.getItem(LSKEY);
       if (!raw) return base;
@@ -74,6 +74,7 @@
       base.notes = o.notes || {};
       base.fb = o.fb || [];
       base.kp = o.kp || {};
+      base.ur = o.ur || {};
       base.prefs = Object.assign({ theme: 'light', goal: 30 }, o.prefs || {});
       return base;
     } catch (e) { return base; }
@@ -214,7 +215,7 @@
   };
 
   var TABS = [
-    { id: 'crash', label: '背重点', icon: 'zap' },
+    { id: 'understand', label: '读懂', icon: 'book' },
     { id: 'quiz', label: '练习', icon: 'quiz' },
     { id: 'ref', label: '速查', icon: 'ref' }
   ];
@@ -262,9 +263,102 @@
     else if (cur.path === 'recite') viewRecite(viewEl);
     else if (cur.path === 'atlas') viewAtlas(viewEl);
     else if (cur.path === 'feedback') viewFeedback(viewEl);
-    else viewCrash(viewEl);
+    else if (cur.path === 'crash') viewCrash(viewEl);
+    else viewUnderstand(viewEl);
     window.scrollTo(0, 0);
     fxPaint(viewEl);
+  }
+
+  /* ================= 读懂考点（主入口：理解了才记得住） ================= */
+  var UN = { ch: 'all', open: {}, all: false };
+
+  function unList() {
+    return (window.ANAT.understand || []).filter(function (x) {
+      return UN.ch === 'all' || x.ch === UN.ch;
+    });
+  }
+
+  function viewUnderstand(v) {
+    var all = window.ANAT.understand || [];
+    if (!all.length) {
+      v.innerHTML = emptyBox('讲解数据没加载上', '检查 assets/js/data/understand.js 是否存在');
+      return;
+    }
+    if (!S.ur) S.ur = {};
+    var list = unList();
+    var read = all.filter(function (x) { return S.ur[x.id]; }).length;
+    var pct = Math.round(read / all.length * 100);
+    var firstCh = list.length ? list[0].ch : (CH[0] && CH[0].id);
+
+    var h = '<div class="un-hd">'
+      + '<div><b>读懂考点</b><small>' + all.length + ' 个考点 · 已读懂 ' + read + ' 个</small></div>'
+      + '<div class="crash-bar"><i style="width:' + pct + '%"></i></div>'
+      + '</div>'
+      + '<p class="un-lead">先看「为什么」，再看例子，最后扫一眼考试怎么答。看懂了就点一下「懂了」，进度会自己记着。</p>'
+      + '<div class="chips crash-chips">'
+      + '<button class="chip' + (UN.ch === 'all' ? ' active' : '') + '" data-uch="all">全部</button>'
+      + CH.map(function (c) {
+        var n = all.filter(function (x) { return x.ch === c.id; }).length;
+        if (!n) return '';
+        return '<button class="chip' + (UN.ch === c.id ? ' active' : '') + '" data-uch="' + c.id + '">'
+          + E(c.name) + '<i>' + n + '</i></button>';
+      }).join('')
+      + '</div>'
+      + '<div class="un-tools"><button class="btn btn-ghost" data-uall="1">' + (UN.all ? '全部收起' : '全部展开') + '</button></div>';
+
+    list.forEach(function (x) {
+      var open = UN.all || !!UN.open[x.id];
+      var got = !!S.ur[x.id];
+      h += '<div class="card un-card' + (got ? ' got' : '') + '">'
+        + '<button class="un-top" data-utog="' + E(x.id) + '">'
+        + '<span class="un-tag">' + E(x.tag) + '</span>'
+        + '<span class="un-title">' + E(x.title) + '</span>'
+        + (got ? '<span class="un-ok">✓</span>' : '')
+        + '<span class="un-caret">' + (open ? '−' : '+') + '</span>'
+        + '</button>'
+        + (open
+          ? '<div class="un-body">'
+          + '<p class="un-one">' + E(x.one) + '</p>'
+          + '<div class="un-sec"><b>为什么</b><p>' + E(x.why) + '</p></div>'
+          + '<div class="un-sec"><b>举个例子</b><p>' + E(x.eg) + '</p></div>'
+          + '<div class="un-hook"><b>记一下</b><span>' + E(x.hook) + '</span></div>'
+          + '<div class="un-sec un-exam"><b>考试怎么答</b><p>' + E(x.exam) + '</p></div>'
+          + '<button class="btn ' + (got ? 'un-btn' : 'btn-primary un-btn') + '" data-uread="' + E(x.id) + '">'
+          + (got ? '已读懂（再点取消）' : '看懂了，标记') + '</button>'
+          + '</div>'
+          : '')
+        + '</div>';
+    });
+
+    h += '<div class="learn-nav" style="margin-top:14px">'
+      + '<button class="btn btn-ghost" data-ugo="learn" data-uch2="' + E(firstCh) + '">看整章讲解</button>'
+      + '<button class="btn btn-primary" data-ugo="quiz">做题验一下</button></div>'
+      + '<p class="tiny muted" style="margin-top:14px;text-align:center"><a href="#/crash" style="color:inherit;text-decoration:underline">想自己抽背？去卡片模式</a></p>';
+
+    v.innerHTML = h;
+
+    on(v, '[data-uch]', 'click', function (e) {
+      UN.ch = e.currentTarget.dataset.uch; UN.open = {}; UN.all = false; viewUnderstand(v); window.scrollTo(0, 0);
+    });
+    on(v, '[data-utog]', 'click', function (e) {
+      var id = e.currentTarget.dataset.utog;
+      var wasAll = UN.all;
+      UN.all = false;
+      UN.open[id] = wasAll ? false : !UN.open[id];
+      viewUnderstand(v);
+    });
+    on(v, '[data-uall]', 'click', function () { UN.all = !UN.all; UN.open = {}; viewUnderstand(v); });
+    on(v, '[data-uread]', 'click', function (e) {
+      var id = e.currentTarget.dataset.uread;
+      if (S.ur[id]) delete S.ur[id]; else S.ur[id] = 1;
+      save();
+      viewUnderstand(v);
+    });
+    on(v, '[data-ugo]', 'click', function (e) {
+      var t = e.currentTarget.dataset.ugo;
+      if (t === 'learn') go('learn', { ch: e.currentTarget.dataset.uch2 });
+      else go('quiz');
+    });
   }
 
   /* ================= 背重点（主入口：只背能考的） ================= */
