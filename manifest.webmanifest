@@ -1,0 +1,17 @@
+{
+  "name": "心理健康 · 背诵站",
+  "short_name": "心理健康",
+  "description": "大学生心理健康教育课程背诵与练习",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8f6fb",
+  "theme_color": "#6657a8",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
