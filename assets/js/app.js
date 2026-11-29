@@ -306,6 +306,7 @@
       + '</div>'
       + '<div class="un-tools"><button class="btn btn-ghost" data-uall="1">' + (UN.all ? '全部收起' : '全部展开') + '</button></div>';
 
+    h += '<div class="un-list">';
     list.forEach(function (x) {
       var open = UN.all || !!UN.open[x.id];
       var got = !!S.ur[x.id];
@@ -329,6 +330,7 @@
           : '')
         + '</div>';
     });
+    h += '</div>';
 
     h += '<div class="learn-nav" style="margin-top:14px">'
       + '<button class="btn btn-ghost" data-ugo="learn" data-uch2="' + E(firstCh) + '">看整章讲解</button>'

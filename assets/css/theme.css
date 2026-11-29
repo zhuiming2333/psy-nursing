@@ -1121,3 +1121,9 @@ body::before {
 @media (max-width:899px){main.view{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
 
 .un-card{padding:0 !important}
+.un-list{display:block}
+@media (min-width:900px){
+  .un-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .un-list .un-card{margin-bottom:0}
+  .un-hd .crash-bar{flex:0 0 300px;max-width:300px}
+}
