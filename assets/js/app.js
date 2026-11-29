@@ -63,7 +63,7 @@
   var LSKEY = 'psy.v1';
   var S = loadStore();
   function loadStore() {
-    var base = { srs: {}, days: {}, wrong: {}, notes: {}, fb: [], prefs: { theme: 'light', goal: 30 } };
+    var base = { srs: {}, days: {}, wrong: {}, notes: {}, fb: [], kp: {}, prefs: { theme: 'light', goal: 30 } };
     try {
       var raw = localStorage.getItem(LSKEY);
       if (!raw) return base;
@@ -73,6 +73,7 @@
       base.wrong = o.wrong || {};
       base.notes = o.notes || {};
       base.fb = o.fb || [];
+      base.kp = o.kp || {};
       base.prefs = Object.assign({ theme: 'light', goal: 30 }, o.prefs || {});
       return base;
     } catch (e) { return base; }
@@ -208,14 +209,13 @@
     book: '<svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>',
     pen: '<svg viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/></svg>',
     image: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="9" cy="10.5" r="1.4"/><path d="M4.5 17l4-4 3 3 2.5-2.5L19 18"/></svg>',
-    layers: '<svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5zM3 13l9 5 9-5"/></svg>'
+    layers: '<svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5zM3 13l9 5 9-5"/></svg>',
+    zap: '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>'
   };
 
   var TABS = [
-    { id: 'home', label: '今日', icon: 'home' },
-    { id: 'recite', label: '背诵', icon: 'recite' },
+    { id: 'crash', label: '背重点', icon: 'zap' },
     { id: 'quiz', label: '练习', icon: 'quiz' },
-    { id: 'learn', label: '讲解', icon: 'book' },
     { id: 'ref', label: '速查', icon: 'ref' }
   ];
 
@@ -251,21 +251,109 @@
   function route() {
     cur = parseHash();
     if (cur.p.ch) { AT.chapter = cur.p.ch; AT.lscene = null; }
-    var okp = TABS.some(function (t) { return t.id === cur.path; }) || cur.path === 'atlas' || cur.path === 'feedback';
-    var tab = okp ? cur.path : 'home';
-    renderTabs(tab);
+    var isTab = TABS.some(function (t) { return t.id === cur.path; });
+    renderTabs(isTab ? cur.path : '');
     if (AT.viewer) { try { AT.viewer.destroy(); } catch (e) { } AT.viewer = null; }
     viewEl.innerHTML = '';
     viewEl.className = 'view';
-    if (tab === 'home') viewHome(viewEl);
-    else if (tab === 'recite') viewRecite(viewEl);
-    else if (tab === 'quiz') viewQuiz(viewEl);
-    else if (tab === 'learn') viewLearn(viewEl);
-    else if (tab === 'atlas') viewAtlas(viewEl);
+    if (cur.path === 'quiz') viewQuiz(viewEl);
+    else if (cur.path === 'ref') viewRef(viewEl);
+    else if (cur.path === 'learn') viewLearn(viewEl);
+    else if (cur.path === 'recite') viewRecite(viewEl);
+    else if (cur.path === 'atlas') viewAtlas(viewEl);
     else if (cur.path === 'feedback') viewFeedback(viewEl);
-    else viewRef(viewEl);
+    else viewCrash(viewEl);
     window.scrollTo(0, 0);
     fxPaint(viewEl);
+  }
+
+  /* ================= 背重点（主入口：只背能考的） ================= */
+  var CR = { ch: 'all', i: 0, show: false };
+
+  function crashDeck() {
+    if (!S.kp) S.kp = {};
+    var all = (window.ANAT.keypoints || []).filter(function (k) {
+      return CR.ch === 'all' || k.ch === CR.ch;
+    });
+    var un = all.filter(function (k) { return !S.kp[k.id]; });
+    var done = all.filter(function (k) { return S.kp[k.id]; });
+    return { list: un.concat(done), all: all };
+  }
+
+  function viewCrash(v) {
+    if (!(window.ANAT.keypoints || []).length) {
+      v.innerHTML = emptyBox('重点数据没加载上', '检查 assets/js/data/keypoints.js 是否存在');
+      return;
+    }
+    if (!S.kp) S.kp = {};
+    var d = crashDeck(), list = d.list;
+    if (!list.length) {
+      v.innerHTML = emptyBox('这一章还没有重点', '换一章看看');
+      return;
+    }
+    if (CR.i >= list.length) CR.i = 0;
+    var k = list[CR.i];
+    var known = d.all.filter(function (x) { return S.kp[x.id]; }).length;
+    var pct = d.all.length ? Math.round(known / d.all.length * 100) : 0;
+
+    var h = '<div class="crash">'
+      + '<div class="crash-hd"><div><b>背重点</b><small>' + known + ' / ' + d.all.length + ' 已会 · ' + pct + '%</small></div>'
+      + '<div class="crash-bar"><i style="width:' + pct + '%"></i></div></div>'
+      + '<div class="chips crash-chips">'
+      + '<button class="chip' + (CR.ch === 'all' ? ' active' : '') + '" data-cch="all">全部</button>'
+      + CH.map(function (c) {
+        return '<button class="chip' + (CR.ch === c.id ? ' active' : '') + '" data-cch="' + c.id + '">' + E(c.name) + '</button>';
+      }).join('')
+      + '</div>';
+
+    if (known === d.all.length) {
+      h += '<div class="card empty"><b>这 ' + d.all.length + ' 条重点都背会了</b>去做几道题，看看真会不会'
+        + '<div style="margin-top:14px;display:flex;gap:10px;justify-content:center">'
+        + '<button class="btn btn-primary" data-cgo="quiz">去练习</button>'
+        + '<button class="btn" data-creset="1">重来一遍</button></div></div>';
+      v.innerHTML = h;
+      on(v, '[data-cch]', 'click', function (e) { CR.ch = e.currentTarget.dataset.cch; CR.i = 0; CR.show = false; viewCrash(v); });
+      on(v, '[data-cgo]', 'click', function () { go('quiz'); });
+      on(v, '[data-creset]', 'click', function () { S.kp = {}; save(); CR.i = 0; CR.show = false; viewCrash(v); });
+      return;
+    }
+
+    h += '<div class="crash-card" data-ctap="1">'
+      + '<div class="crash-tag">' + E(k.tag) + ' · ' + E(chName(k.ch)) + '</div>'
+      + '<div class="crash-q">' + E(k.q) + '</div>'
+      + (CR.show
+        ? '<div class="crash-a">' + E(k.a).replace(/\n/g, '<br>') + '</div>'
+        : '<div class="crash-hint">先在心里答一遍，再点「看答案」</div>')
+      + '</div>'
+      + '<div class="crash-acts">'
+      + (CR.show
+        ? '<button class="btn crash-no" data-cb="no">还没记住</button>'
+          + '<button class="btn btn-primary" data-cb="yes">记住了</button>'
+        : '<button class="btn btn-primary" style="width:100%" data-cb="show">看答案</button>')
+      + '</div>'
+      + '<div class="crash-nav">'
+      + '<button class="btn btn-ghost" data-cb="prev">上一个</button>'
+      + '<span class="crash-count">' + (CR.i + 1) + ' / ' + list.length + '</span>'
+      + '<button class="btn btn-ghost" data-cb="next">跳过</button>'
+      + '</div>'
+      + '<div class="crash-foot"><a href="#/learn?ch=' + E(k.ch) + '">这章看不懂？看讲解</a>'
+      + '<a href="#/ref">速查</a></div>';
+
+    v.innerHTML = h;
+
+    on(v, '[data-cch]', 'click', function (e) { CR.ch = e.currentTarget.dataset.cch; CR.i = 0; CR.show = false; viewCrash(v); });
+    on(v, '[data-ctap]', 'click', function () { if (!CR.show) { CR.show = true; viewCrash(v); } });
+    on(v, '[data-cb]', 'click', function (e) {
+      e.stopPropagation();
+      var b = e.currentTarget.dataset.cb;
+      if (b === 'show') { CR.show = true; viewCrash(v); return; }
+      if (b === 'yes') { S.kp[k.id] = 1; save(); }
+      if (b === 'no') { delete S.kp[k.id]; save(); }
+      CR.show = false;
+      CR.i = (CR.i + 1 >= list.length) ? 0 : CR.i + 1;
+      viewCrash(v);
+      window.scrollTo(0, 0);
+    });
   }
 
   /* ================= 首页 ================= */
@@ -1574,7 +1662,7 @@
     }
     window.addEventListener('hashchange', route);
     route();
-    setTimeout(maybeTour, 700);
+    if (window.__psyTour) setTimeout(maybeTour, 700);
 
     document.addEventListener('keydown', function (e) {
       if (location.hash.indexOf('#/recite') !== 0) return;

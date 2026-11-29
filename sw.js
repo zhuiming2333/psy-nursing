@@ -1,12 +1,12 @@
 /* 心理健康背诵站 · 离线缓存。页面/代码网络优先，静态媒体缓存优先。 */
-var CACHE = 'psy-v2';
+var CACHE = 'psy-v3';
 var CORE = [
   './', './index.html', './manifest.webmanifest', './favicon.svg',
   './assets/css/app.css', './assets/css/theme.css',
   './assets/js/app.js',
   './assets/js/data/core.js', './assets/js/data/terms.js',
   './assets/js/data/qa.js', './assets/js/data/mcq.js',
-  './assets/js/data/fill.js', './assets/js/data/lecture.js'
+  './assets/js/data/fill.js', './assets/js/data/lecture.js', './assets/js/data/keypoints.js'
 ];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
